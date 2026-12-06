@@ -18,6 +18,8 @@ os.environ.setdefault("LOG_LEVEL", "WARNING")
 @pytest.fixture(scope="session")
 def sample_dir(tmp_path_factory) -> Path:
     """Stratified 4,000-row sample of the real data, written as CSV for speed."""
+    if not (ROOT / "data/raw/case_study2.xlsx").exists():
+        pytest.skip("data/raw/ not present: see README 'Data' to download it")
     d = tmp_path_factory.mktemp("data")
     internal = pd.read_excel(ROOT / "data/raw/case_study1.xlsx")
     bureau = pd.read_excel(ROOT / "data/raw/case_study2.xlsx")

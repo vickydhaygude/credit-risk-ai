@@ -5,6 +5,10 @@ It takes raw applicant records and returns a **risk tier (P1–P4)**, an **appro
 recommendation, and **plain-language reasons** for every decision. It ships as a REST API, a batch scorer and an
 React web application, with a decision store, monitoring, versioning, tests and CI.
 
+## Demo
+
+<!-- DEMO VIDEO: replace this line with the video link GitHub gives you (see the publishing steps) -->
+
 ![Portfolio overview](docs/overview.png)
 
 | New assessment | Model |
@@ -53,6 +57,13 @@ decision mix, fairness tables, top drivers) is in [`reports/model_card_latest.md
 Other fixes: feature selection no longer sees the test set, VIF is computed with an intercept, rows with missing
 bureau values are imputed instead of dropped (you can't drop an applicant at decision time), and classes are
 re-weighted for the 63% P2 imbalance.
+
+## Data
+
+The model is trained on the credit-risk case-study files: `case_study1.xlsx` (internal trade lines),
+`case_study2.xlsx` (CIBIL bureau data) and `Features_Target_Description.xlsx` (data dictionary).
+Put them in `data/raw/`. Without them the app can't be trained, the tests that need data are skipped,
+and CI runs the rest.
 
 ## Quick start
 

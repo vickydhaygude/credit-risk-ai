@@ -15,7 +15,11 @@ jobs:
       - run: pip install -r requirements.lock && pip install -e ".[dev]"
       - run: ruff check src tests
       - run: pytest
+      - name: Check for training data
+        id: data
+        run: echo "present=$([ -f data/raw/case_study2.xlsx ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Full training run (quality gate)
+        if: steps.data.outputs.present == 'true'
         run: |
           python -m credit_risk.train
           python - <<'PY'
@@ -31,6 +35,7 @@ jobs:
               assert di is None or di >= 0.8, f"{attr} disparate impact {di} below 0.8"
           PY
       - uses: actions/upload-artifact@v4
+        if: steps.data.outputs.present == 'true'
         with:
           name: model-card
           path: reports/model_card_latest.md
