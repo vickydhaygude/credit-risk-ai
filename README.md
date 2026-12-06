@@ -7,7 +7,11 @@ React web application, with a decision store, monitoring, versioning, tests and 
 
 ## Demo
 
-<!-- DEMO VIDEO: replace this line with the video link GitHub gives you (see the publishing steps) -->
+
+
+https://github.com/user-attachments/assets/39547b87-e70e-4b70-b268-8e1742ab9af4
+
+
 
 ![Portfolio overview](docs/overview.png)
 
