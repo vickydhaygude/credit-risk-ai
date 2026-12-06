@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+logs/
+artifacts/models/*
+!artifacts/models/.gitkeep
+scored*.csv

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Risk Console</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5d6470; --line: #e2e5ea;
+    --accent: #2f5bd3; --good: #1f8a4c; --warn: #b7791f; --bad: #c23b3b;
+    --good-bg: #e7f5ed; --warn-bg: #fdf3e1; --bad-bg: #fbe9e9; --bar: #dfe4ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111318; --panel: #1a1d24; --ink: #e9ebef; --muted: #9aa1ad; --line: #2b2f38;
+      --accent: #7c9cff; --good: #4cc483; --warn: #e3b04b; --bad: #f07272;
+      --good-bg: #16301f; --warn-bg: #352a12; --bad-bg: #3a1a1a; --bar: #2b3140;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111318; --panel: #1a1d24; --ink: #e9ebef; --muted: #9aa1ad; --line: #2b2f38;
+    --accent: #7c9cff; --good: #4cc483; --warn: #e3b04b; --bad: #f07272;
+    --good-bg: #16301f; --warn-bg: #352a12; --bad-bg: #3a1a1a; --bar: #2b3140;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; background: var(--panel); }
+  header h1 { font-size: 18px; margin: 0; }
+  header .meta { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 20px; padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 14px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
+  .examples { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  button { font: inherit; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); width: 100%; padding: 10px; font-weight: 600; margin-top: 12px; }
+  button:disabled { opacity: .6; cursor: progress; }
+  .field { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .field label { font-size: 13px; overflow-wrap: anywhere; }
+  .field small { display: block; color: var(--muted); font-size: 11px; }
+  input, select { font: inherit; width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  details summary { cursor: pointer; color: var(--accent); margin: 10px 0 4px; font-size: 13px; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; }
+  .check input { width: auto; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 10px; }
+  .verdict { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .badge { font-weight: 700; padding: 8px 14px; border-radius: 8px; font-size: 16px; }
+  .APPROVE { background: var(--good-bg); color: var(--good); }
+  .MANUAL_REVIEW { background: var(--warn-bg); color: var(--warn); }
+  .DECLINE { background: var(--bad-bg); color: var(--bad); }
+  .tier { font-size: 20px; font-weight: 650; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .kpi .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .bars { display: grid; gap: 6px; margin-bottom: 18px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 54px; gap: 8px; align-items: center; font-size: 13px; }
+  .track { background: var(--bar); border-radius: 4px; height: 12px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .reasons { list-style: none; padding: 0; margin: 0 0 18px; }
+  .reasons li { padding: 9px 0 9px 14px; border-left: 3px solid var(--bad); margin-bottom: 6px; background: transparent; }
+  .reasons.good li { border-left-color: var(--good); }
+  .reasons .t { font-weight: 600; }
+  .reasons .d { color: var(--muted); font-size: 13px; }
+  .narrative { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; }
+  .narrative .src { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+  .err { background: var(--bad-bg); color: var(--bad); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Credit Risk Console</h1>
+  <span class="meta" id="modelMeta">Loading model…</span>
+</header>
+<main>
+  <section class="panel">
+    <h2>Applicant</h2>
+    <div class="examples" id="examples"></div>
+    <form id="form">
+      <div id="topFields"></div>
+      <details><summary>All other inputs</summary><div id="moreFields"></div></details>
+      <label class="check"><input type="checkbox" id="narr"> Add customer-facing explanation</label>
+      <button type="submit" class="primary" id="go">Assess applicant</button>
+    </form>
+    <p class="foot">Blank fields are treated as "not available" and imputed. Protected attributes (gender, marital status) are not used by the model.</p>
+  </section>
+  <section class="panel" id="out"><div class="empty">Load an example or fill in the applicant's details, then press <b>Assess applicant</b>.</div></section>
+</main>
+<script>
+const TOP_N = 12;
+let schema = null;
+const KEY = new URLSearchParams(location.search).get("key");
+const headers = { "Content-Type": "application/json", ...(KEY ? { "X-API-Key": KEY } : {}) };
+const decisionText = { APPROVE: "Approve", MANUAL_REVIEW: "Manual review", DECLINE: "Decline" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function fieldHtml(f) {
+  const hint = f.typical !== undefined && f.typical !== null ? `typical: ${esc(f.typical)}` : "";
+  let input;
+  if (f.type === "category") {
+    input = `<select name="${esc(f.name)}"><option value="">—</option>${(f.options || []).map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  } else {
+    input = `<input name="${esc(f.name)}" type="number" step="any" min="0" placeholder="${esc(f.typical ?? "")}">`;
+  }
+  return `<div class="field"><label>${esc(f.label)}<small>${esc(f.name)} ${hint ? "· " + hint : ""}</small></label>${input}</div>`;
+}
+
+async function init() {
+  try {
+    const [m, s] = await Promise.all([
+      fetch("/v1/model", { headers }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch("/v1/model/schema", { headers }).then(r => r.json()),
+    ]);
+    schema = s;
+    const t = m.test_metrics;
+    document.getElementById("modelMeta").textContent =
+      `${m.champion} · ${m.version} · hold-out AUC (high risk) ${t.high_risk.roc_auc.toFixed(3)} · F1-macro ${t.f1_macro.toFixed(3)}`;
+    document.getElementById("topFields").innerHTML = s.fields.slice(0, TOP_N).map(fieldHtml).join("");
+    document.getElementById("moreFields").innerHTML = s.fields.slice(TOP_N).map(fieldHtml).join("");
+    document.getElementById("examples").innerHTML = Object.keys(s.examples)
+      .map(k => `<button type="button" data-ex="${esc(k)}">Example ${esc(k)}</button>`).join("");
+    document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => fill(s.examples[b.dataset.ex]));
+  } catch (e) {
+    document.getElementById("modelMeta").textContent = "Model unavailable" + (String(e).includes("401") ? " (add ?key=YOUR_API_KEY to the URL)" : "");
+  }
+}
+
+function fill(ex) {
+  for (const el of document.getElementById("form").elements) {
+    if (!el.name) continue;
+    const v = ex[el.name];
+    el.value = v === null || v === undefined ? "" : v;
+  }
+}
+
+function readForm() {
+  const a = {};
+  for (const el of document.getElementById("form").elements) {
+    if (!el.name || el.value === "") continue;
+    a[el.name] = el.type === "number" ? Number(el.value) : el.value;
+  }
+  return a;
+}
+
+function reasonList(items, cls) {
+  if (!items.length) return `<p class="foot">None.</p>`;
+  return `<ul class="reasons ${cls}">${items.map(r =>
+    `<li><div class="t">${esc(r.label)}: ${esc(r.display_value)}</div><div class="d">${esc(r.text)}</div></li>`).join("")}</ul>`;
+}
+
+function render(res) {
+  const r = res.result, e = r.explanation;
+  const bars = Object.entries(r.probabilities).map(([k, v]) =>
+    `<div class="bar"><span>${esc(k)} · ${esc(labelOf(k))}</span><div class="track"><div class="fill" style="width:${(v * 100).toFixed(1)}%"></div></div><span class="n">${(v * 100).toFixed(1)}%</span></div>`).join("");
+  const warn = r.data_quality_warnings.length
+    ? `<div class="warn"><b>Data quality:</b> ${r.data_quality_warnings.map(esc).join("<br>")}</div>` : "";
+  const narr = r.narrative ? `<h2>Customer explanation</h2><div class="narrative">${esc(r.narrative.text)}<div class="src">Source: ${esc(r.narrative.source)}</div></div>` : "";
+  document.getElementById("out").innerHTML = `
+    <div class="verdict"><span class="badge ${esc(r.decision)}">${esc(decisionText[r.decision])}</span>
+      <span class="tier">${esc(r.risk_label)} (${esc(r.risk_tier)})</span></div>
+    ${warn}
+    <div class="kpis">
+      <div class="kpi"><div class="v">${(r.high_risk_probability * 100).toFixed(1)}%</div><div class="l">Probability of high risk (P3/P4)</div></div>
+      <div class="kpi"><div class="v">${r.risk_index.toFixed(0)}</div><div class="l">Risk index (0 best – 100 worst)</div></div>
+      <div class="kpi"><div class="v">${res.latency_ms.toFixed(0)} ms</div><div class="l">Scoring latency</div></div>
+    </div>
+    <h2>Tier probabilities</h2><div class="bars">${bars}</div>
+    ${narr}
+    <h2>Why: factors behind this assessment</h2>${reasonList(e.reasons, "")}
+    <h2>Factors pointing the other way</h2>${reasonList(e.mitigating_factors, "good")}
+    <p class="foot">Request <code>${esc(res.request_id)}</code> · model <code>${esc(r.model_version)}</code></p>`;
+}
+
+const LABELS = { P1: "Very low", P2: "Low", P3: "Elevated", P4: "High" };
+const labelOf = k => LABELS[k] || "";
+
+document.getElementById("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = document.getElementById("go");
+  btn.disabled = true; btn.textContent = "Assessing…";
+  try {
+    const resp = await fetch("/v1/score", { method: "POST", headers,
+      body: JSON.stringify({ applicant: readForm(), include_narrative: document.getElementById("narr").checked }) });
+    const body = await resp.json();
+    if (!resp.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+    render(body);
+  } catch (e) {
+    document.getElementById("out").innerHTML = `<div class="err">Could not score applicant: ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Assess applicant";
+  }
+});
+init();
+</script>
+</body>
+</html>

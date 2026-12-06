@@ -1,0 +1,43 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.lock && pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest
+      - name: Full training run (quality gate)
+        run: |
+          python -m credit_risk.train
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("artifacts/models")
+          meta = json.loads((root / (root / "LATEST").read_text().strip() / "metadata.json").read_text())
+          m = meta["test_results"][meta["champion"]]
+          print("champion", meta["champion"], "f1_macro", m["f1_macro"], "auc", m["high_risk"]["roc_auc"])
+          assert m["high_risk"]["roc_auc"] >= 0.90, "high-risk AUC below release gate"
+          assert m["f1_macro"] >= 0.65, "macro F1 below release gate"
+          for attr in ("GENDER",):
+              di = meta["fairness"][attr]["approval_disparate_impact_ratio"]
+              assert di is None or di >= 0.8, f"{attr} disparate impact {di} below 0.8"
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-card
+          path: reports/model_card_latest.md
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t credit-risk-ai:${{ github.sha }} .

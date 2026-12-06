@@ -1,0 +1,240 @@
+{
+  "model_version": "v20261203-152547-xgboost",
+  "features": {
+    "rows": 51336,
+    "overall_status": "ok",
+    "max_psi": 0.0001,
+    "features": {
+      "pct_active_tl": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "pct_tl_open_L12M": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "pct_tl_closed_L12M": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "Age_Oldest_TL": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "Age_Newest_TL": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "time_since_recent_payment": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "tot_enq": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "AGE": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "NETMONTHLYINCOME": {
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      "Total_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Tot_Active_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Total_TL_opened_L6M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Tot_TL_closed_L6M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "pct_tl_open_L6M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "pct_tl_closed_L6M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Total_TL_opened_L12M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Tot_TL_closed_L12M": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Tot_Missed_Pmnt": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Auto_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "CC_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Consumer_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Home_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "PL_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Other_TL": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_times_delinquent": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "max_recent_level_of_deliq": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_deliq_6mts": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_deliq_12mts": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_times_30p_dpd": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_std": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_std_6mts": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_sub": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_sub_12mts": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_dbt": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "num_lss": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "recent_level_of_deliq": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "CC_enq": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "CC_enq_L6m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "PL_enq": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "PL_enq_L6m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "time_since_recent_enq": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "enq_L3m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "Time_With_Curr_Empr": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "pct_opened_TLs_L6m_of_L12m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "CC_Flag": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "PL_Flag": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "pct_PL_enq_L6m_of_L12m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "pct_CC_enq_L6m_of_L12m": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "HL_Flag": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "GL_Flag": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "EDUCATION": {
+        "psi": 0.0,
+        "status": "ok"
+      },
+      "last_prod_enq2": {
+        "psi": 0.0,
+        "status": "ok",
+        "unseen_categories": []
+      },
+      "first_prod_enq2": {
+        "psi": 0.0,
+        "status": "ok",
+        "unseen_categories": []
+      }
+    }
+  },
+  "predictions": {
+    "psi": 0.0003,
+    "status": "ok",
+    "expected": {
+      "P1": 0.1553,
+      "P2": 0.4982,
+      "P3": 0.2201,
+      "P4": 0.1264
+    },
+    "actual": {
+      "P1": 0.1548,
+      "P2": 0.4936,
+      "P3": 0.2266,
+      "P4": 0.125
+    }
+  }
+}
