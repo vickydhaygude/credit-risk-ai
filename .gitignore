@@ -14,3 +14,7 @@ scored*.csv
 frontend/node_modules/
 frontend/dist/
 *.tsbuildinfo
+
+# Raw applicant data is not published
+data/raw/*
+!data/raw/.gitkeep
