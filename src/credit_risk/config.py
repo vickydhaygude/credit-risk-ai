@@ -85,7 +85,7 @@ class MonitoringCfg(BaseModel):
     psi_bins: int = 10
     psi_warn: float = 0.10
     psi_alert: float = 0.25
-    prediction_log: str | None = "logs/predictions.jsonl"
+    decision_store: str = "logs/decisions.db"
 
 
 class ArtifactsCfg(BaseModel):

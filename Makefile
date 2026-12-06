@@ -1,4 +1,4 @@
-.PHONY: install train test lint serve batch drift docker-up
+.PHONY: install train test lint serve batch drift docker-up frontend web-dev
 
 install:
 	pip install -e ".[dev]"
@@ -23,3 +23,9 @@ drift:
 
 docker-up:
 	docker compose up --build
+
+frontend:
+	cd frontend && npm ci && npm run build
+
+web-dev:
+	cd frontend && npm run dev

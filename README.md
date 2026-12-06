@@ -3,9 +3,13 @@
 An end-to-end, explainable credit risk system built on the internal trade-line + CIBIL bureau case-study data.
 It takes raw applicant records and returns a **risk tier (P1–P4)**, an **approve / manual review / decline**
 recommendation, and **plain-language reasons** for every decision. It ships as a REST API, a batch scorer and an
-analyst web console, with monitoring, versioning, tests and CI.
+React web application, with a decision store, monitoring, versioning, tests and CI.
 
-![Analyst console](docs/ui_light.png)
+![Portfolio overview](docs/overview.png)
+
+| New assessment | Model |
+|---|---|
+| ![Assessment with reasons](docs/assess.png) | ![Model page](docs/model.png) |
 
 ## What's in it
 
@@ -18,8 +22,10 @@ analyst web console, with monitoring, versioning, tests and CI.
 | Decision policy | Configurable thresholds on P(P3 or P4). **Never auto-approves when >25% of the credit file is missing** | `models/decision.py` |
 | Explainable AI | Exact TreeSHAP (XGBoost / RF) or exact linear attributions (LR), regrouped to the original features and turned into sentences | `explain/explainer.py` |
 | Customer narrative | Deterministic template, optionally rewritten by Claude from the same computed reasons only. Any API failure or refusal falls back to the template | `explain/narrative.py` |
+| Web app | React + TypeScript (Vite): portfolio overview, single assessment with reasons, CSV/Excel batch upload, searchable decision history, model, fairness and drift pages. Light/dark, works on phones. Served by the API from `frontend/dist` | `frontend/` |
+| Decision store | Every decision (inputs, outcome, reasons) in SQLite (WAL); backs history, stats and drift | `store.py` |
 | Serving | FastAPI: real-time + batch scoring, input validation, API-key auth, request IDs, JSON logs, Prometheus metrics, hot model reload | `api/app.py` |
-| Monitoring | PSI drift per feature and on predictions, from the live prediction log or a file; out-of-range and unseen-category warnings per request | `monitoring/drift.py`, `monitor.py` |
+| Monitoring | PSI drift per feature and on predictions, from the decision store or a file; out-of-range and unseen-category warnings per request | `monitoring/drift.py`, `monitor.py` |
 | Governance | Versioned registry with SHA-256 integrity check, auto-generated model card, fairness audit by gender, marital status and age | `models/registry.py`, `reporting.py` |
 
 ## Results (hold-out set, 10,268 applicants)
@@ -59,14 +65,28 @@ make train      # ~80 s: selection, 3 models x 5-fold CV, model card, versioned 
 ```
 
 ```bash
-make serve      # console at http://localhost:8000 · OpenAPI docs at http://localhost:8000/docs
+make frontend   # npm ci + build the React app into frontend/dist (Node 20+)
 ```
 
 ```bash
-make test       # 36 tests, ~25 s
+make serve      # app at http://localhost:8000 · OpenAPI docs at http://localhost:8000/docs
 ```
 
-With Docker, `docker compose up --build` trains once into a volume and then starts the API
+```bash
+make test       # 39 tests, ~25 s
+```
+
+For frontend work, run `make serve` and `make web-dev` side by side: Vite serves the app on
+http://localhost:5173 with hot reload and proxies `/v1` and `/health` to the API on :8000.
+Without a built `frontend/dist`, the API falls back to a minimal single-file console.
+
+To fill the app with demo data, write a sample file and upload it on the **Batch scoring** page:
+
+```bash
+python scripts/make_demo_file.py
+```
+
+With Docker, `docker compose up --build` builds the web app, trains once into a volume and then starts the API
 (add `--profile monitoring` for Prometheus on :9090).
 
 ### Score an applicant
@@ -88,12 +108,17 @@ Missing fields are allowed: they're imputed, flagged, and block automatic approv
 |---|---|---|
 | POST | `/v1/score` | One applicant with explanation (optional narrative) |
 | POST | `/v1/score/batch` | Up to 1,000 applicants |
+| POST | `/v1/score/upload` | CSV/Excel upload (up to 10,000 rows), optional second file joined on the id column |
+| GET | `/v1/decisions`, `/v1/decisions/{id}` | Decision history (filter by decision, tier, id search) and full record |
+| GET | `/v1/stats` | Portfolio statistics: decision and tier mix, daily volume, top adverse reasons |
 | GET | `/v1/model`, `/v1/model/schema` | Version, metrics, policy, input fields, example applicants |
-| GET | `/v1/monitoring/drift` | PSI drift over the last N logged predictions |
+| GET | `/v1/model/report`, `/v1/model/versions` | Full evaluation report and the registry's versions |
+| GET | `/v1/monitoring/drift` | PSI drift over the last N stored decisions |
 | POST | `/v1/admin/reload` | Hot-swap to the promoted (or a named) model version |
 | GET | `/health/live`, `/health/ready`, `/metrics` | Probes and Prometheus |
 
-Set `API_KEYS=key1,key2` to require an `X-API-Key` header on `/v1/*`. Probes stay open.
+Set `API_KEYS=key1,key2` to require an `X-API-Key` header on `/v1/*`. Probes stay open. The web app asks for the key
+once and keeps it in the browser.
 
 ### Batch scoring and drift
 
@@ -140,7 +165,7 @@ Point `CREDIT_RISK_CONFIG` at another file to run a variant.
 - Units of the time-based bureau fields (e.g. `Age_Oldest_TL`) aren't documented, so explanations show raw numbers.
 - P3 is the hardest tier (F1 0.47): it sits between P2 and P4 and is often confused with both. The manual-review
   band exists for exactly these cases.
-- The prediction log stores model inputs (including age and income) for monitoring. Apply your retention policy.
+- The decision store (`logs/decisions.db`) keeps model inputs (including age and income) for monitoring. Apply your retention policy.
 
 ## Layout
 
@@ -152,8 +177,9 @@ src/credit_risk/
   models/           pipeline builder, metrics, decision policy, registry
   explain/          SHAP/linear attributions, feature catalog, narrative (template + Claude)
   monitoring/       PSI drift
-  api/              FastAPI app, schemas, auth, analyst console (static/index.html)
-  train.py batch.py monitor.py service.py reporting.py
+  api/              FastAPI app, schemas, auth, fallback console (static/index.html)
+  train.py batch.py monitor.py service.py store.py reporting.py
+frontend/           React + TypeScript web app (Vite); pages/, components/, lib/api.ts
 tests/              unit, model, API and narrative tests (real-data sample)
 reports/            generated model cards and drift reports
 deploy/             Prometheus scrape config

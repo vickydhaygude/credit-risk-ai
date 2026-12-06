@@ -37,7 +37,7 @@ def make_config(tmp: Path, sample_dir: Path, **training_overrides) -> Path:
     cfg["training"]["candidates"]["xgboost"].update(n_estimators=40)
     cfg["training"].update(training_overrides)
     cfg["artifacts"] = {"root": str(tmp / "models"), "reports": str(tmp / "reports")}
-    cfg["monitoring"]["prediction_log"] = str(tmp / "logs/predictions.jsonl")
+    cfg["monitoring"]["decision_store"] = str(tmp / "logs/decisions.db")
     path = tmp / "config.yaml"
     path.write_text(yaml.safe_dump(cfg))
     return path

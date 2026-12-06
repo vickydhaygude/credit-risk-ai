@@ -87,7 +87,7 @@ monitoring:
   psi_bins: 10
   psi_warn: 0.10
   psi_alert: 0.25
-  prediction_log: logs/predictions.jsonl
+  decision_store: logs/decisions.db   # SQLite; history, statistics and drift
 
 artifacts:
   root: artifacts/models
